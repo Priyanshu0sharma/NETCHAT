@@ -49,15 +49,15 @@ export function useSocket() {
   const [connectError, setConnectError] = useState<string | null>(null);
   const [username, setUsername] = useState<string>("");
   const [usernameStatus, setUsernameStatus] = useState<"idle" | "validating" | "taken" | "available">("idle");
-  
+
   // Direct Chat states
   const [activeChatUser, setActiveChatUser] = useState<string | null>(null);
   const [activeChatOnline, setActiveChatOnline] = useState(false);
-  
+
   // Group Room states
   const [activeGroupRoom, setActiveGroupRoom] = useState<string | null>(null);
   const [groupMembers, setGroupMembers] = useState<string[]>([]);
-  
+
   // Online Users List
   const [onlineUsersList, setOnlineUsersList] = useState<string[]>([]);
 
@@ -166,20 +166,20 @@ export function useSocket() {
         if (!localKeyPairRef.current) {
           localKeyPairRef.current = await generateECDHKeyPair();
         }
-        
+
         // 2. Import peer's public key
         const importedPeerKey = await importPublicKey(peerPublicKey);
-        
+
         // 3. Derive the shared AES-GCM symmetric key
         const derivedKey = await deriveSharedKey(localKeyPairRef.current.privateKey, importedPeerKey);
         sharedKeyRef.current = derivedKey;
-        
+
         // 4. Export our public key to send back to the initiator
         const myPublicKeyBase64 = await exportPublicKey(localKeyPairRef.current.publicKey);
-        
+
         // 5. Accept chat and send our public key back
         newSocket.emit("accept-chat-response", { to: from, myPublicKey: myPublicKeyBase64 });
-        
+
         // 6. Set active chat state, clear group state
         setActiveGroupRoom(null);
         setActiveChatUser(from);
@@ -194,14 +194,14 @@ export function useSocket() {
     newSocket.on("accept-chat-response", async ({ from, peerPublicKey }: { from: string; peerPublicKey: string }) => {
       try {
         if (!localKeyPairRef.current) return;
-        
+
         // 1. Import peer's public key
         const importedPeerKey = await importPublicKey(peerPublicKey);
-        
+
         // 2. Derive shared key
         const derivedKey = await deriveSharedKey(localKeyPairRef.current.privateKey, importedPeerKey);
         sharedKeyRef.current = derivedKey;
-        
+
         // 3. Complete setup, clear group state
         setActiveGroupRoom(null);
         setActiveChatUser(from);
@@ -227,7 +227,7 @@ export function useSocket() {
         if (msg.file) {
           const decryptedName = await decryptMessage(sharedKeyRef.current, msg.file.encryptedName, msg.file.nameIv || msg.file.iv || msg.iv);
           const decryptedType = await decryptMessage(sharedKeyRef.current, msg.file.encryptedType, msg.file.typeIv || msg.file.iv || msg.iv);
-          
+
           let localUrl = "";
           if (msg.file.encryptedData) {
             const decryptedBuffer = await decryptFileBuffer(sharedKeyRef.current, msg.file.encryptedData, msg.file.iv);
@@ -369,10 +369,10 @@ export function useSocket() {
             // Generate ECDH key pair
             localKeyPairRef.current = await generateECDHKeyPair();
             const myPublicKeyBase64 = await exportPublicKey(localKeyPairRef.current.publicKey);
-            
+
             // Send connection request with our public key
             socket.emit("initiate-chat-request", { to: cleanTarget, peerPublicKey: myPublicKeyBase64 });
-            
+
             // Set partial states, wait for response
             setActiveGroupRoom(null);
             setActiveChatUser(cleanTarget);
@@ -609,10 +609,10 @@ export function useSocket() {
   ): Promise<string | null> => {
     try {
       if (onProgress) onProgress(10);
-      
+
       const response = await fetch(`${SOCKET_SERVER_URL}/download/${fileId}`);
       if (!response.ok) throw new Error("Failed to download file");
-      
+
       if (onProgress) onProgress(40);
       const arrayBuffer = await response.arrayBuffer();
       if (onProgress) onProgress(70);

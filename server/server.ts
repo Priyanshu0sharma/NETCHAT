@@ -65,13 +65,13 @@ const tempFiles = new Map<string, TempFile>(); // fileId -> TempFile
 // Helper to generate a unique random username
 function generateRandomUsername(): string {
   const words = ["shadow", "ghost", "alpha", "cyber", "rogue", "nexus", "echo", "blaze", "titan", "wolf", "raven", "neon", "byte", "node", "link", "code", "sync", "wave"];
-  
+
   let attempts = 0;
   while (attempts < 100) {
     const word = words[Math.floor(Math.random() * words.length)];
     const num = Math.floor(10 + Math.random() * 89); // two digit number
     const username = `${word}${num}`;
-    
+
     if (!usernameToSocket.has(username)) {
       return username;
     }
@@ -185,7 +185,7 @@ io.on("connection", (socket: Socket) => {
 
     if (requested && requested.trim()) {
       const cleanRequested = requested.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-      
+
       // If the username is already owned by someone else online
       if (usernameToSocket.has(cleanRequested) && usernameToSocket.get(cleanRequested) !== socket.id) {
         socket.emit("username-status", { status: "taken", username: cleanRequested });
@@ -333,7 +333,7 @@ io.on("connection", (socket: Socket) => {
     userSession.activeGroupRoom = cleanRoomId;
 
     console.log(`[Group Joined] ${userSession.username} -> Room ${cleanRoomId}`);
-    
+
     // Broadcast updated member list to room
     io.to(`group:${cleanRoomId}`).emit("update-group-members", {
       roomId: cleanRoomId,
@@ -408,9 +408,9 @@ io.on("connection", (socket: Socket) => {
     const session = onlineUsers.get(socket.id);
     if (session) {
       const disconnectedUsername = session.username;
-      
+
       console.log(`[Socket Disconnected] ${disconnectedUsername}`);
-      
+
       // Clean maps
       onlineUsers.delete(socket.id);
       usernameToSocket.delete(disconnectedUsername);

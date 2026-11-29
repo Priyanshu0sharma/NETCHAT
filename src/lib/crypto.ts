@@ -85,7 +85,7 @@ export async function encryptMessage(
 ): Promise<{ ciphertext: string; iv: string }> {
   const iv = window.crypto.getRandomValues(new Uint8Array(12)); // 96-bit IV
   const encoded = new TextEncoder().encode(plaintext);
-  
+
   const ciphertextBuffer = await window.crypto.subtle.encrypt(
     {
       name: "AES-GCM",
@@ -136,7 +136,7 @@ export async function encryptFileBuffer(
     sharedKey,
     fileData
   );
-  
+
   return {
     encryptedData: bufferToBase64(ciphertextBuffer),
     iv: bufferToBase64(iv.buffer),
